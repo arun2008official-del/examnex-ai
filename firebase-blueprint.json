@@ -1,0 +1,204 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated student profile and aggregate real metrics",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "preferredLanguage": { "type": "string", "enum": ["ENGLISH", "TAMIL"] },
+        "targetExamId": { "type": "string" },
+        "dailyQuestionGoal": { "type": "integer" },
+        "dailyMinutesGoal": { "type": "integer" },
+        "studyBio": { "type": "string" },
+        "questionsPracticed": { "type": "integer" },
+        "testsCompleted": { "type": "integer" },
+        "xpPoints": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "readinessScore": { "type": "integer" },
+        "studyTimeSeconds": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "email", "preferredLanguage", "targetExamId", "dailyQuestionGoal", "dailyMinutesGoal", "questionsPracticed", "testsCompleted", "xpPoints", "streakDays", "readinessScore", "studyTimeSeconds", "createdAt", "updatedAt"]
+    },
+    "TopicProgress": {
+      "title": "TopicProgress",
+      "description": "Per-exam and per-subject student progress record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "examId": { "type": "string" },
+        "subject": { "type": "string" },
+        "completedTopics": { "type": "integer" },
+        "masteryPercentage": { "type": "integer" },
+        "questionsPracticed": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "studyTimeSeconds": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "examId", "subject", "completedTopics", "masteryPercentage", "questionsPracticed", "correctCount", "studyTimeSeconds", "createdAt", "updatedAt"]
+    },
+    "TestSessionRecord": {
+      "title": "TestSessionRecord",
+      "description": "Persisted test session, answers, and verified score",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "examId": { "type": "string" },
+        "testType": { "type": "string", "enum": ["DAILY_TRAINING", "WEEKLY_TEST", "MONTHLY_MOCK"] },
+        "title": { "type": "string" },
+        "status": { "type": "string", "enum": ["IN_PROGRESS", "COMPLETED"] },
+        "totalQuestions": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "score": { "type": "integer" },
+        "netScoreX100": { "type": "integer" },
+        "penaltyDeductedX100": { "type": "integer" },
+        "patternVerified": { "type": "boolean" },
+        "accuracy": { "type": "integer" },
+        "durationSeconds": { "type": "integer" },
+        "remainingSeconds": { "type": "integer" },
+        "questionIds": { "type": "array" },
+        "selectedAnswers": { "type": "object" },
+        "markedForReview": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "examId", "testType", "title", "status", "totalQuestions", "correctCount", "score", "accuracy", "durationSeconds", "remainingSeconds", "questionIds", "markedForReview", "createdAt", "updatedAt"]
+    },
+    "MistakeRecord": {
+      "title": "MistakeRecord",
+      "description": "User-specific mistake tracking record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "questionId": { "type": "string" },
+        "subject": { "type": "string" },
+        "topic": { "type": "string" },
+        "lastWrongIndex": { "type": "integer" },
+        "mistakeCount": { "type": "integer" },
+        "mistakeReason": { "type": "string" },
+        "masteryStatus": { "type": "string", "enum": ["ACTIVE", "RESOLVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "questionId", "subject", "topic", "lastWrongIndex", "mistakeCount", "mistakeReason", "masteryStatus", "createdAt", "updatedAt"]
+    },
+    "RevisionCardRecord": {
+      "title": "RevisionCardRecord",
+      "description": "User-specific spaced repetition schedule item",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subject": { "type": "string" },
+        "topic": { "type": "string" },
+        "examTag": { "type": "string" },
+        "prompt": { "type": "string" },
+        "answer": { "type": "string" },
+        "memoryTip": { "type": "string" },
+        "bucket": { "type": "string", "enum": ["DUE_TODAY", "OVERDUE", "UPCOMING"] },
+        "reviewIntervalDays": { "type": "integer" },
+        "confidenceScore": { "type": "integer" },
+        "lastRating": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "topic", "examTag", "prompt", "answer", "memoryTip", "bucket", "reviewIntervalDays", "confidenceScore", "createdAt", "updatedAt"]
+    },
+    "AchievementRecord": {
+      "title": "AchievementRecord",
+      "description": "Earned user achievement unlocked from real activity",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "milestone": { "type": "string" },
+        "xpEarned": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "subtitle", "milestone", "xpEarned", "createdAt", "updatedAt"]
+    },
+    "AiMessageRecord": {
+      "title": "AiMessageRecord",
+      "description": "Persistent AI Teacher conversation turn per student",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["USER", "ASSISTANT"] },
+        "text": { "type": "string" },
+        "tag": { "type": "string" },
+        "language": { "type": "string", "enum": ["ENGLISH", "TAMIL"] },
+        "examId": { "type": "string" },
+        "isError": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "text", "language", "examId", "isError", "createdAt", "updatedAt"]
+    },
+    "ImportedPyqRecord": {
+      "title": "ImportedPyqRecord",
+      "description": "User-imported and parsed previous year / practice MCQ",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "examId": { "type": "string" },
+        "year": { "type": "integer" },
+        "subject": { "type": "string" },
+        "topic": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "badge": { "type": "string", "enum": ["VERIFIED_PYQ", "AI_PRACTICE", "UNVERIFIED"] },
+        "questionEn": { "type": "string" },
+        "questionTa": { "type": "string" },
+        "options": { "type": "array" },
+        "correctIndex": { "type": "integer" },
+        "explanation": { "type": "string" },
+        "frequencyCount": { "type": "integer" },
+        "sourcePaper": { "type": "string" },
+        "contentHash": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "examId", "year", "subject", "topic", "difficulty", "badge", "questionEn", "questionTa", "options", "correctIndex", "explanation", "frequencyCount", "sourcePaper", "contentHash", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated student profile and real cumulative metrics"
+    },
+    "/users/{userId}/progress/{progressId}": {
+      "schema": { "$ref": "#/entities/TopicProgress" },
+      "description": "Student subject/exam progress records"
+    },
+    "/users/{userId}/test_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/TestSessionRecord" },
+      "description": "Student test sessions, answers, and evaluated scores"
+    },
+    "/users/{userId}/mistakes/{mistakeId}": {
+      "schema": { "$ref": "#/entities/MistakeRecord" },
+      "description": "Student mistake book entries"
+    },
+    "/users/{userId}/revisions/{revisionId}": {
+      "schema": { "$ref": "#/entities/RevisionCardRecord" },
+      "description": "Student smart revision flashcards and schedule"
+    },
+    "/users/{userId}/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/AchievementRecord" },
+      "description": "Unlocked achievements earned from real activity"
+    },
+    "/users/{userId}/ai_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiMessageRecord" },
+      "description": "Student AI Teacher conversation history"
+    },
+    "/users/{userId}/imported_pyqs/{questionId}": {
+      "schema": { "$ref": "#/entities/ImportedPyqRecord" },
+      "description": "Student-imported PYQ / question paper items with SHA-256 deduplication"
+    }
+  }
+}

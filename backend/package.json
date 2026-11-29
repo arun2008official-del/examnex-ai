@@ -1,0 +1,19 @@
+{
+  "name": "examnex-ai-backend",
+  "version": "2.0.0",
+  "description": "EXAMNEX AI Phase 2 Secure REST API & PostgreSQL Backend",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/api.test.js",
+    "db:schema": "psql \"$DATABASE_URL\" -f db/schema.sql && psql \"$DATABASE_URL\" -f db/seed.sql"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "pg": "^8.13.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

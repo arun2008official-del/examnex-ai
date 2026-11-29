@@ -1,0 +1,287 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.email is string && data.email.size() <= 160 &&
+             (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.preferredLanguage in ['ENGLISH', 'TAMIL'] &&
+             data.targetExamId is string && data.targetExamId.size() >= 1 && data.targetExamId.size() <= 40 &&
+             data.dailyQuestionGoal is int && data.dailyQuestionGoal >= 5 && data.dailyQuestionGoal <= 200 &&
+             data.dailyMinutesGoal is int && data.dailyMinutesGoal >= 10 && data.dailyMinutesGoal <= 600 &&
+             (!('studyBio' in data) || (data.studyBio is string && data.studyBio.size() <= 400)) &&
+             data.questionsPracticed is int && data.questionsPracticed >= 0 &&
+             data.testsCompleted is int && data.testsCompleted >= 0 &&
+             data.xpPoints is int && data.xpPoints >= 0 &&
+             data.streakDays is int && data.streakDays >= 0 &&
+             data.readinessScore is int && data.readinessScore >= 0 && data.readinessScore <= 100 &&
+             data.studyTimeSeconds is int && data.studyTimeSeconds >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTopicProgress(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.examId is string && data.examId.size() >= 1 && data.examId.size() <= 40 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 100 &&
+             data.completedTopics is int && data.completedTopics >= 0 &&
+             data.masteryPercentage is int && data.masteryPercentage >= 0 && data.masteryPercentage <= 100 &&
+             data.questionsPracticed is int && data.questionsPracticed >= 0 &&
+             data.correctCount is int && data.correctCount >= 0 &&
+             data.studyTimeSeconds is int && data.studyTimeSeconds >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTestSession(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.examId is string && data.examId.size() >= 1 && data.examId.size() <= 40 &&
+             data.testType in ['DAILY_TRAINING', 'WEEKLY_TEST', 'MONTHLY_MOCK'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.status in ['IN_PROGRESS', 'COMPLETED'] &&
+             data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 200 &&
+             data.correctCount is int && data.correctCount >= 0 && data.correctCount <= data.totalQuestions &&
+             data.score is int && data.score >= 0 &&
+             (!('netScoreX100' in data) || data.netScoreX100 is int) &&
+             (!('penaltyDeductedX100' in data) || (data.penaltyDeductedX100 is int && data.penaltyDeductedX100 >= 0)) &&
+             (!('patternVerified' in data) || data.patternVerified is bool) &&
+             data.accuracy is int && data.accuracy >= 0 && data.accuracy <= 100 &&
+             data.durationSeconds is int && data.durationSeconds >= 0 &&
+             data.remainingSeconds is int && data.remainingSeconds >= 0 &&
+             data.questionIds is list && data.questionIds.size() >= 1 && data.questionIds.size() <= 200 &&
+             (data.questionIds[0] is string) &&
+             (!('selectedAnswers' in data) || data.selectedAnswers is map) &&
+             data.markedForReview is list && data.markedForReview.size() <= 200 &&
+             (data.markedForReview.size() == 0 || data.markedForReview[0] is string) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMistakeRecord(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.questionId is string && data.questionId.size() >= 1 && data.questionId.size() <= 80 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 100 &&
+             data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 120 &&
+             data.lastWrongIndex is int && data.lastWrongIndex >= 0 && data.lastWrongIndex <= 10 &&
+             data.mistakeCount is int && data.mistakeCount >= 1 &&
+             data.mistakeReason is string && data.mistakeReason.size() <= 400 &&
+             data.masteryStatus in ['ACTIVE', 'RESOLVED'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRevisionCard(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 100 &&
+             data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 120 &&
+             data.examTag is string && data.examTag.size() >= 1 && data.examTag.size() <= 60 &&
+             data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 1000 &&
+             data.answer is string && data.answer.size() >= 1 && data.answer.size() <= 1500 &&
+             data.memoryTip is string && data.memoryTip.size() <= 1000 &&
+             data.bucket in ['DUE_TODAY', 'OVERDUE', 'UPCOMING'] &&
+             data.reviewIntervalDays is int && data.reviewIntervalDays >= 0 &&
+             data.confidenceScore is int && data.confidenceScore >= 0 && data.confidenceScore <= 100 &&
+             (!('lastRating' in data) || data.lastRating == null || data.lastRating in ['AGAIN', 'HARD', 'GOOD', 'EASY']) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAchievement(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.subtitle is string && data.subtitle.size() <= 240 &&
+             data.milestone is string && data.milestone.size() <= 120 &&
+             data.xpEarned is int && data.xpEarned >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAiMessage(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.role in ['USER', 'ASSISTANT'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 8000 &&
+             (!('tag' in data) || data.tag == null || (data.tag is string && data.tag.size() <= 120)) &&
+             data.language in ['ENGLISH', 'TAMIL'] &&
+             data.examId is string && data.examId.size() >= 1 && data.examId.size() <= 40 &&
+             data.isError is bool &&
+             (!('citations' in data) || (data.citations is list && data.citations.size() <= 8)) &&
+             (!('searchQueries' in data) || (data.searchQueries is list && data.searchQueries.size() <= 6)) &&
+             (!('webSearchUsed' in data) || data.webSearchUsed is bool) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidImportedPyq(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.examId is string && data.examId.size() >= 1 && data.examId.size() <= 40 &&
+             data.year is int && data.year >= 1980 && data.year <= 2030 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 100 &&
+             data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 120 &&
+             data.difficulty is string && data.difficulty.size() >= 1 && data.difficulty.size() <= 24 &&
+             data.badge in ['VERIFIED_PYQ', 'AI_PRACTICE', 'UNVERIFIED'] &&
+             data.questionEn is string && data.questionEn.size() >= 1 && data.questionEn.size() <= 2000 &&
+             data.questionTa is string && data.questionTa.size() >= 1 && data.questionTa.size() <= 2000 &&
+             data.options is list && data.options.size() >= 2 && data.options.size() <= 6 &&
+             (data.options[0] is string) &&
+             data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex < data.options.size() &&
+             data.explanation is string && data.explanation.size() <= 2000 &&
+             data.frequencyCount is int && data.frequencyCount >= 1 &&
+             data.sourcePaper is string && data.sourcePaper.size() >= 1 && data.sourcePaper.size() <= 160 &&
+             data.contentHash is string && data.contentHash.size() >= 16 && data.contentHash.size() <= 64 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'email', 'preferredLanguage', 'targetExamId',
+                         'dailyQuestionGoal', 'dailyMinutesGoal', 'questionsPracticed',
+                         'testsCompleted', 'xpPoints', 'streakDays', 'readinessScore',
+                         'studyTimeSeconds', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'email', 'photoUrl', 'preferredLanguage',
+                         'targetExamId', 'dailyQuestionGoal', 'dailyMinutesGoal', 'studyBio',
+                         'questionsPracticed', 'testsCompleted', 'xpPoints', 'streakDays',
+                         'readinessScore', 'studyTimeSeconds', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().questionsPracticed == 0 &&
+                       incoming().testsCompleted == 0 &&
+                       incoming().xpPoints == 0 &&
+                       incoming().streakDays == 0 &&
+                       incoming().readinessScore == 0 &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'email', 'photoUrl', 'preferredLanguage', 'targetExamId',
+                         'dailyQuestionGoal', 'dailyMinutesGoal', 'studyBio',
+                         'questionsPracticed', 'testsCompleted', 'xpPoints', 'streakDays',
+                         'readinessScore', 'studyTimeSeconds', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /progress/{progressId} {
+        allow get: if isOwner(userId) && isValidId(progressId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(progressId) && isValidTopicProgress(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(progressId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTopicProgress(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(progressId);
+      }
+
+      match /test_sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(sessionId) && isValidTestSession(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         existing().status != 'COMPLETED' &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTestSession(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      match /mistakes/{mistakeId} {
+        allow get: if isOwner(userId) && isValidId(mistakeId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(mistakeId) && isValidMistakeRecord(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(mistakeId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidMistakeRecord(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(mistakeId);
+      }
+
+      match /revisions/{revisionId} {
+        allow get: if isOwner(userId) && isValidId(revisionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(revisionId) && isValidRevisionCard(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(revisionId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidRevisionCard(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(revisionId);
+      }
+
+      match /achievements/{achievementId} {
+        allow get: if isOwner(userId) && isValidId(achievementId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(achievementId) && isValidAchievement(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(achievementId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidAchievement(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(achievementId);
+      }
+
+      match /ai_messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(messageId) && isValidAiMessage(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidAiMessage(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+
+      match /imported_pyqs/{questionId} {
+        allow get: if isOwner(userId) && isValidId(questionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(questionId) && isValidImportedPyq(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(questionId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidImportedPyq(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(questionId);
+      }
+    }
+  }
+}

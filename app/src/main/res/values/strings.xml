@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">EXAMNEX AI</string>
+    <string name="app_tagline">Your Personal AI Competitive Exam Coach</string>
+    <string name="hero_headline">Prepare Smarter. Perform Better.</string>
+    <string name="cta_start_learning">Start Learning</string>
+    <string name="cta_explore_exams">Explore Exams</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_teacher">Teacher</string>
+    <string name="nav_daily">Daily</string>
+    <string name="nav_pyq">PYQs</string>
+    <string name="nav_more">More</string>
+</resources>

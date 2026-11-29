@@ -1,0 +1,6 @@
+{
+  "name": "EXAMNEX AI",
+  "description": "Your Personal AI Competitive Exam Coach — warm editorial Android exam preparation platform",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
